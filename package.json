@@ -1,0 +1,11 @@
+{
+  "name": "accounting-adventure",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ACCOUNTING ADVENTURE: The Last Financial Report — an educational accounting game (vanilla JS).",
+  "scripts": {
+    "check": "node scripts/check-syntax.js",
+    "serve": "npx --yes http-server . -c-1 -o"
+  }
+}
