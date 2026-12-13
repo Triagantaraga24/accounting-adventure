@@ -102,18 +102,33 @@ export default function render(container) {
   }
   columns.appendChild(mastery.el);
 
-  const achievementPanel = panel({ title: 'Achievement', icon: 'trophy', className: 'panel--achievements' });
-  const achGrid = el('div', { class: 'achievement-grid' });
+  const unlockedCount = stats.achievements;
+  const achievementPanel = panel({
+    title: 'Achievement',
+    icon: 'trophy',
+    className: 'panel--achievements',
+    actions: el('span', {
+      class: 'badge badge--accent achievement-count',
+      text: `${unlockedCount} dari ${ACHIEVEMENTS.length} terbuka`,
+    }),
+  });
+
+  const achGrid = el('ul', { class: 'achievement-grid', role: 'list', 'aria-label': 'Daftar achievement' });
   ACHIEVEMENTS.forEach((a) => {
     const unlockedAt = state.progress.achievements[a.id];
-    const card = el('article', { class: `achievement-card ${unlockedAt ? 'is-unlocked' : 'is-locked'}` });
-    const ic = el('span', { class: 'achievement-card__icon' });
+    const card = el('li', { class: `achievement-card ${unlockedAt ? 'is-unlocked' : 'is-locked'}` });
+    const ic = el('span', { class: 'achievement-card__icon', 'aria-hidden': 'true' });
     ic.innerHTML = iconMarkup(unlockedAt ? a.icon : 'lock', 22);
     card.appendChild(ic);
+
     const text = el('div', { class: 'achievement-card__text' });
-    text.appendChild(el('strong', { text: a.name }));
-    text.appendChild(el('span', { text: a.description }));
-    if (unlockedAt) text.appendChild(el('small', { text: `Terbuka ${formatDateID(unlockedAt)}` }));
+    text.appendChild(el('h3', { class: 'achievement-card__title', text: a.name }));
+    text.appendChild(el('p', { class: 'achievement-card__desc', text: a.description }));
+    const meta = el('span', { class: `achievement-card__meta ${unlockedAt ? 'is-unlocked' : 'is-locked'}` });
+    meta.innerHTML = unlockedAt
+      ? `${iconMarkup('check', 13)}<span>Terbuka ${formatDateID(unlockedAt)}</span>`
+      : `${iconMarkup('lock', 13)}<span>Terkunci · ${formatNumber(a.reward?.xp || 0)} XP · ${formatNumber(a.reward?.coins || 0)} koin</span>`;
+    text.appendChild(meta);
     card.appendChild(text);
     achGrid.appendChild(card);
   });
