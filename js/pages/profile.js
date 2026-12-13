@@ -37,6 +37,7 @@ export default function render(container) {
     avatar: player.avatar,
     color: player.avatarColor,
     size: 150,
+    gender: player.gender,
     accessory: getEquippedAccessory(state),
     label: `Avatar ${player.nickname}`,
   });

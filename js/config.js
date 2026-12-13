@@ -49,12 +49,22 @@ export const CONFIG = {
     { level: 10, title: 'CFO Mastermind', minXp: 5500 },
   ],
 
+  GENDERS: [
+    { key: 'male', label: 'Laki-laki' },
+    { key: 'female', label: 'Perempuan' },
+  ],
+
   AVATARS: [
-    { key: 'accountant', name: 'Young Accountant' },
-    { key: 'strategist', name: 'Business Strategist' },
-    { key: 'detective', name: 'Financial Detective' },
-    { key: 'specialist', name: 'Office Specialist' },
-    { key: 'executive', name: 'Corporate Executive' },
+    { key: 'accountant', name: 'Young Accountant', gender: 'male' },
+    { key: 'strategist', name: 'Business Strategist', gender: 'male' },
+    { key: 'detective', name: 'Financial Detective', gender: 'male' },
+    { key: 'specialist', name: 'Office Specialist', gender: 'male' },
+    { key: 'executive', name: 'Corporate Executive', gender: 'male' },
+    { key: 'accountant-f', name: 'Young Accountant', gender: 'female' },
+    { key: 'strategist-f', name: 'Business Strategist', gender: 'female' },
+    { key: 'detective-f', name: 'Financial Detective', gender: 'female' },
+    { key: 'specialist-f', name: 'Office Specialist', gender: 'female' },
+    { key: 'executive-f', name: 'Corporate Executive', gender: 'female' },
   ],
 
   AVATAR_COLORS: [

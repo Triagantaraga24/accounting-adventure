@@ -23,6 +23,7 @@ export function playerCard(state, { size = 46, showXp = true } = {}) {
     avatar: player.avatar,
     color: player.avatarColor,
     size,
+    gender: player.gender,
     accessory: getEquippedAccessory(state),
     label: `Avatar ${player.nickname}`,
   });

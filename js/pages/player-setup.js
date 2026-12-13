@@ -14,13 +14,22 @@ const DIFFICULTY_INFO = {
   hard: { title: 'Sulit', text: 'Waktu lebih ketat, hadiah lebih besar. Untuk yang siap tantangan.' },
 };
 
-const AVATAR_LABEL = {
-  accountant: 'Young Accountant',
-  strategist: 'Business Strategist',
-  detective: 'Financial Detective',
-  specialist: 'Office Specialist',
-  executive: 'Corporate Executive',
-};
+function avatarInfo(key) {
+  return CONFIG.AVATARS.find((a) => a.key === key) || CONFIG.AVATARS[0];
+}
+
+function genderLabel(key) {
+  const gender = CONFIG.GENDERS.find((g) => g.key === key);
+  return gender ? gender.label : '';
+}
+
+function avatarKeyForGender(baseKey, gender) {
+  const base = String(baseKey || '').replace(/-f$/, '');
+  const target = `${base}${gender === 'female' ? '-f' : ''}`;
+  if (CONFIG.AVATARS.some((a) => a.key === target && a.gender === gender)) return target;
+  const fallback = CONFIG.AVATARS.find((a) => a.gender === gender);
+  return fallback ? fallback.key : CONFIG.AVATARS[0].key;
+}
 
 export default function render(container) {
   if (hasPlayer()) {
@@ -28,8 +37,10 @@ export default function render(container) {
     return () => {};
   }
 
+  const initialGender = CONFIG.GENDERS.length ? CONFIG.GENDERS[0].key : 'male';
   const selection = {
-    avatar: CONFIG.AVATARS[0].key,
+    gender: initialGender,
+    avatar: (CONFIG.AVATARS.find((a) => a.gender === initialGender) || CONFIG.AVATARS[0]).key,
     color: CONFIG.AVATAR_COLORS[0],
     difficulty: 'medium',
   };
@@ -99,11 +110,12 @@ export default function render(container) {
       avatar: selection.avatar,
       color: selection.color,
       size: 120,
+      gender: selection.gender,
       label: 'Pratinjau avatar',
     });
     const name = sanitizeNickname(nameInput.value) || 'Akuntan Baru';
     previewName.textContent = name;
-    previewRole.textContent = `${AVATAR_LABEL[selection.avatar]} · ${DIFFICULTY_INFO[selection.difficulty].title}`;
+    previewRole.textContent = `${avatarInfo(selection.avatar).name} · ${genderLabel(selection.gender)} · ${DIFFICULTY_INFO[selection.difficulty].title}`;
   }
 
   nameInput.addEventListener('input', () => {
@@ -111,35 +123,79 @@ export default function render(container) {
     updatePreview();
   });
 
+  // Gender category
+  const genderGroup = el('fieldset', { class: 'field-group' });
+  genderGroup.appendChild(el('legend', { class: 'field__label', text: 'Jenis kelamin' }));
+  const genderGrid = el('div', { class: 'gender-grid', role: 'radiogroup', 'aria-label': 'Pilih jenis kelamin' });
+  CONFIG.GENDERS.forEach((gender) => {
+    const btn = el('button', {
+      class: `difficulty-choice ${selection.gender === gender.key ? 'is-selected' : ''}`,
+      type: 'button',
+      role: 'radio',
+      'aria-checked': selection.gender === gender.key ? 'true' : 'false',
+      dataset: { gender: gender.key },
+    });
+    btn.appendChild(el('strong', { text: gender.label }));
+    btn.addEventListener('click', () => {
+      if (selection.gender === gender.key) return;
+      selection.gender = gender.key;
+      selection.avatar = avatarKeyForGender(selection.avatar, gender.key);
+      Array.from(genderGrid.children).forEach((c) => {
+        const active = c.dataset.gender === gender.key;
+        c.classList.toggle('is-selected', active);
+        c.setAttribute('aria-checked', active ? 'true' : 'false');
+      });
+      renderAvatarChoices();
+      playSfx('click');
+      updatePreview();
+    });
+    genderGrid.appendChild(btn);
+  });
+  genderGroup.appendChild(genderGrid);
+  form.appendChild(genderGroup);
+
   // Avatar choices
   const avatarGroup = el('fieldset', { class: 'field-group' });
   const avatarLegend = el('legend', { class: 'field__label', text: 'Avatar' });
   avatarGroup.appendChild(avatarLegend);
   const avatarGrid = el('div', { class: 'avatar-grid', role: 'radiogroup', 'aria-label': 'Pilih avatar' });
-  CONFIG.AVATARS.forEach((av) => {
-    const btn = el('button', {
-      class: `avatar-choice ${selection.avatar === av.key ? 'is-selected' : ''}`,
-      type: 'button',
-      role: 'radio',
-      'aria-checked': selection.avatar === av.key ? 'true' : 'false',
-      dataset: { avatar: av.key },
-    });
-    const face = el('span', { class: 'avatar-choice__face' });
-    face.innerHTML = avatarMarkup({ avatar: av.key, color: selection.color, size: 64, decorative: true });
-    btn.appendChild(face);
-    btn.appendChild(el('span', { class: 'avatar-choice__name', text: AVATAR_LABEL[av.key] || av.name }));
-    btn.addEventListener('click', () => {
-      selection.avatar = av.key;
-      Array.from(avatarGrid.children).forEach((c) => {
-        const active = c.dataset.avatar === av.key;
-        c.classList.toggle('is-selected', active);
-        c.setAttribute('aria-checked', active ? 'true' : 'false');
+
+  function renderAvatarChoices() {
+    clear(avatarGrid);
+    CONFIG.AVATARS.filter((av) => av.gender === selection.gender).forEach((av) => {
+      const selected = selection.avatar === av.key;
+      const btn = el('button', {
+        class: `avatar-choice ${selected ? 'is-selected' : ''}`,
+        type: 'button',
+        role: 'radio',
+        'aria-checked': selected ? 'true' : 'false',
+        dataset: { avatar: av.key },
       });
-      playSfx('click');
-      updatePreview();
+      const face = el('span', { class: 'avatar-choice__face' });
+      face.innerHTML = avatarMarkup({
+        avatar: av.key,
+        color: selection.color,
+        size: 64,
+        gender: av.gender,
+        decorative: true,
+      });
+      btn.appendChild(face);
+      btn.appendChild(el('span', { class: 'avatar-choice__name', text: av.name }));
+      btn.addEventListener('click', () => {
+        selection.avatar = av.key;
+        Array.from(avatarGrid.children).forEach((c) => {
+          const active = c.dataset.avatar === av.key;
+          c.classList.toggle('is-selected', active);
+          c.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+        playSfx('click');
+        updatePreview();
+      });
+      avatarGrid.appendChild(btn);
     });
-    avatarGrid.appendChild(btn);
-  });
+  }
+
+  renderAvatarChoices();
   avatarGroup.appendChild(avatarGrid);
   form.appendChild(avatarGroup);
 
@@ -169,7 +225,13 @@ export default function render(container) {
       Array.from(avatarGrid.children).forEach((c) => {
         const face = c.querySelector('.avatar-choice__face');
         if (face) {
-          face.innerHTML = avatarMarkup({ avatar: c.dataset.avatar, color, size: 64, decorative: true });
+          face.innerHTML = avatarMarkup({
+            avatar: c.dataset.avatar,
+            color,
+            size: 64,
+            gender: avatarInfo(c.dataset.avatar).gender,
+            decorative: true,
+          });
         }
       });
       playSfx('click');
@@ -228,6 +290,7 @@ export default function render(container) {
       nickname,
       avatar: selection.avatar,
       avatarColor: selection.color,
+      gender: selection.gender,
       difficulty: selection.difficulty,
       createdAt: Date.now(),
     });

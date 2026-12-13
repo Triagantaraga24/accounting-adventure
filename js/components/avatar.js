@@ -39,13 +39,17 @@ export function avatarMarkup({
   avatar = 'accountant',
   color = '#F59E0B',
   size = 64,
+  gender = '',
   accessory = null,
   label = '',
   decorative = false,
 } = {}) {
   const dark = shadeColor(color, -35);
   const light = shadeColor(color, 20);
-  const flags = accessoryFlags(avatar, accessory);
+  const key = String(avatar || 'accountant');
+  const baseAvatar = key.replace(/-f$/, '');
+  const isFemale = gender ? gender === 'female' : key.endsWith('-f');
+  const flags = accessoryFlags(baseAvatar, accessory);
   const gradId = `avg-${Math.random().toString(36).slice(2, 9)}`;
   const skin = '#F7C9A3';
   const hair = '#2E241D';
@@ -53,6 +57,24 @@ export function avatarMarkup({
   const aria = decorative
     ? 'aria-hidden="true"'
     : `role="img" aria-label="${label || 'Avatar pemain'}"`;
+
+  const backHair = isFemale
+    ? `<ellipse cx="60" cy="58" rx="31" ry="33" fill="${hair}"/>
+       <path d="M29 58v18c0 11 5 20 12 25 1-9 1-21-1-30-4-3-7-8-7-14Z" fill="${hair}"/>
+       <path d="M91 58v18c0 11-5 20-12 25-1-9-1-21 1-30 4-3 7-8 7-14Z" fill="${hair}"/>`
+    : '';
+
+  const lashes = isFemale
+    ? `<path d="M47 56l-4-2M73 56l4-2" stroke="${hair}" stroke-width="1.8" stroke-linecap="round"/>`
+    : '';
+
+  const earrings = isFemale
+    ? `<circle cx="34.5" cy="66" r="2.2" fill="#FBBF24"/><circle cx="85.5" cy="66" r="2.2" fill="#FBBF24"/>`
+    : '';
+
+  const mouth = isFemale
+    ? `<path d="M54 68q6 6 12 0" fill="none" stroke="#C2445A" stroke-width="2.4" stroke-linecap="round"/>`
+    : `<path d="M53 68q7 5 14 0" fill="none" stroke="#8A4B2E" stroke-width="2" stroke-linecap="round"/>`;
 
   const tie = flags.tie
     ? `<path d="M60 92l6 6-6 16-6-16 6-6Z" fill="${flags.tie && accessory === 'acc-tie-gold' ? '#FBBF24' : '#EF4444'}"/>
@@ -89,6 +111,7 @@ export function avatarMarkup({
     </defs>
     <circle cx="60" cy="60" r="58" fill="url(#${gradId})"/>
     <path d="M18 120c0-24 19-38 42-38s42 14 42 38Z" fill="${shirt}"/>
+    ${backHair}
     <path d="M53 78h14v10c0 4-3 6-7 6s-7-2-7-6Z" fill="${skin}"/>
     <rect x="52" y="86" width="16" height="4" fill="#E2A97D"/>
     ${tie}
@@ -96,7 +119,9 @@ export function avatarMarkup({
     <path d="M34 54c0-15 11-25 26-25s26 10 26 25c-6-8-15-11-26-11s-20 3-26 11Z" fill="${hair}"/>
     <circle cx="51" cy="59" r="2.6" fill="${hair}"/>
     <circle cx="69" cy="59" r="2.6" fill="${hair}"/>
-    <path d="M53 68q7 5 14 0" fill="none" stroke="#8A4B2E" stroke-width="2" stroke-linecap="round"/>
+    ${lashes}
+    ${earrings}
+    ${mouth}
     ${glasses}
     ${headset}
     ${hat}

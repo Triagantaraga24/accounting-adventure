@@ -6,7 +6,6 @@ import { iconMarkup } from './icons.js';
 import { openModal } from './modal.js';
 import { DAILY_QUESTS } from '../data/quests.js';
 import { getQuestProgress } from '../core/progression-system.js';
-import { avatarMarkup } from './avatar.js';
 import { formatDateTimeID } from '../utils/formatter.js';
 import { playSfx } from '../core/audio-manager.js';
 
@@ -17,11 +16,10 @@ const NAV = [
   { route: 'learning', label: 'Belajar', icon: 'book' },
   { route: 'collection', label: 'Koleksi', icon: 'backpack' },
   { route: 'leaderboard', label: 'Peringkat', icon: 'trophy' },
-  { route: 'profile', label: 'Profil', icon: 'user' },
-  { route: 'settings', label: 'Pengaturan', icon: 'settings' },
 ];
 
 let statsHost = null;
+let playerHost = null;
 let navHost = null;
 let unsub = null;
 let activeRoute = 'dashboard';
@@ -32,20 +30,19 @@ function navTo(route) {
 
 function buildStats() {
   const state = getState();
-  return el('div', { class: 'header-stats' }, [
-    streakPill(state),
-    coinPill(state),
-    (() => {
-      const wrapper = el('button', {
-        class: 'header-player',
-        type: 'button',
-        'aria-label': 'Buka profil',
-        onClick: () => navTo('profile'),
-      });
-      wrapper.appendChild(playerCard(state, { size: 42, showXp: false }));
-      return wrapper;
-    })(),
-  ]);
+  return el('div', { class: 'header-stats' }, [streakPill(state), coinPill(state)]);
+}
+
+function buildPlayerButton() {
+  const state = getState();
+  const button = el('button', {
+    class: 'header-player',
+    type: 'button',
+    'aria-label': 'Buka profil',
+    onClick: () => navTo('profile'),
+  });
+  button.appendChild(playerCard(state, { size: 42, showXp: false }));
+  return button;
 }
 
 function notificationCount() {
@@ -100,18 +97,19 @@ function openActivity() {
 
 export function mountHeader(container) {
   clear(container);
-  const state = getState();
-  const player = state.player || { nickname: 'Akuntan', avatar: 'accountant', avatarColor: '#F59E0B' };
 
   const header = el('header', { class: 'app-header' });
+  const left = el('div', { class: 'header-left' });
+
+  playerHost = buildPlayerButton();
+  left.appendChild(playerHost);
+
   const brand = el('a', { class: 'brand', href: '#/dashboard', 'aria-label': 'Accounting Adventure — Dashboard' });
-  const logo = el('span', { class: 'brand__logo' });
-  logo.innerHTML = avatarMarkup({ avatar: player.avatar, color: player.avatarColor, size: 40, decorative: true });
-  brand.appendChild(logo);
   const brandText = el('span', { class: 'brand__text' });
   brandText.appendChild(el('span', { class: 'brand__title', text: 'Accounting Adventure' }));
   brandText.appendChild(el('span', { class: 'brand__sub', text: 'The Last Financial Report' }));
   brand.appendChild(brandText);
+  left.appendChild(brand);
 
   const right = el('div', { class: 'header-right' });
 
@@ -139,7 +137,7 @@ export function mountHeader(container) {
   });
   right.appendChild(settingsBtn);
 
-  header.append(brand, right);
+  header.append(left, right);
 
   const nav = el('nav', { class: 'app-nav', 'aria-label': 'Navigasi utama' });
   navHost = el('div', { class: 'app-nav__inner' });
@@ -156,11 +154,17 @@ export function mountHeader(container) {
   container.append(header, nav);
 
   const refresh = () => {
-    if (!statsHost || !document.body.contains(statsHost)) return;
-    const parent = statsHost.parentNode;
-    const next = buildStats();
-    parent.replaceChild(next, statsHost);
-    statsHost = next;
+    if (statsHost && document.body.contains(statsHost)) {
+      const parent = statsHost.parentNode;
+      const next = buildStats();
+      parent.replaceChild(next, statsHost);
+      statsHost = next;
+    }
+    if (playerHost && document.body.contains(playerHost)) {
+      const nextPlayer = buildPlayerButton();
+      playerHost.parentNode.replaceChild(nextPlayer, playerHost);
+      playerHost = nextPlayer;
+    }
     if (badge) {
       const n = notificationCount();
       badge.textContent = n > 0 ? String(n) : '';
@@ -189,5 +193,6 @@ export function unmountHeader() {
   if (unsub) unsub();
   unsub = null;
   statsHost = null;
+  playerHost = null;
   navHost = null;
 }
