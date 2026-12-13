@@ -1,6 +1,6 @@
 :root {
   --color-primary: #f59e0b;
-  --color-primary-strong: #d97706;
+  --color-primary-strong: #b45309;
   --color-primary-soft: #fef3c7;
   --color-secondary: #172554;
   --color-secondary-soft: #e0e7ff;
@@ -20,7 +20,7 @@
   --color-purple-soft: #ede9fe;
   --color-text: #1f2937;
   --color-text-soft: #475569;
-  --color-muted: #64748b;
+  --color-muted: #52627a;
   --color-border: #e2e8f0;
   --color-border-strong: #cbd5e1;
   --color-ring: #1d4ed8;
@@ -28,6 +28,27 @@
   --font-display: 'Fredoka', 'Trebuchet MS', sans-serif;
   --font-body: 'Inter', 'Nunito Sans', 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+
+  /* Fluid type scale. Floors keep every text role readable (>= 12px) on small
+     screens, while the upper bounds scale gracefully on large displays. */
+  --fs-3xs: 0.75rem;
+  --fs-2xs: 0.8125rem;
+  --fs-xs: 0.875rem;
+  --fs-sm: 0.9375rem;
+  --fs-base: 1rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: clamp(1.625rem, 1.1rem + 2vw, 2.15rem);
+  --fs-3xl: clamp(1.75rem, 1.1rem + 2.8vw, 2.5rem);
+  --fs-hero: clamp(2.25rem, 1.3rem + 4.4vw, 4rem);
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.3;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.65;
+
+  --measure: 68ch;
 
   --radius-sm: 10px;
   --radius-md: 16px;
@@ -56,8 +77,10 @@
 }
 
 html {
+  font-size: 100%;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -65,13 +88,16 @@ body {
   min-height: 100vh;
   color: var(--color-text);
   font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: var(--fs-base);
+  font-weight: 400;
+  line-height: var(--leading-relaxed);
+  text-rendering: optimizeLegibility;
   background:
     radial-gradient(1100px 520px at 8% -10%, rgba(96, 165, 250, 0.12), transparent 62%),
     radial-gradient(900px 460px at 96% 0%, rgba(245, 158, 11, 0.12), transparent 60%),
     var(--color-bg);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body.modal-open {
@@ -81,13 +107,17 @@ body.modal-open {
 h1,
 h2,
 h3,
-h4 {
+h4,
+h5,
+h6 {
   margin: 0;
+  overflow-wrap: break-word;
   font-family: var(--font-display);
   font-weight: 600;
-  line-height: 1.18;
+  line-height: var(--leading-tight);
   letter-spacing: -0.01em;
   color: var(--color-secondary);
+  text-wrap: balance;
 }
 
 p,
@@ -96,6 +126,15 @@ ol,
 dl,
 dd {
   margin: 0;
+}
+
+p,
+li {
+  overflow-wrap: break-word;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 ul,
@@ -147,11 +186,59 @@ b {
 }
 
 small {
-  font-size: 0.78rem;
+  font-size: var(--fs-2xs);
+  line-height: var(--leading-normal);
 }
 
 code {
   font-family: var(--font-mono);
+}
+
+/* Reflow safeguard (WCAG 1.4.10): let grid/flex tracks shrink below their
+   min-content width so long labels never force horizontal scrolling on narrow
+   screens. */
+.split > *,
+.landing-hero > *,
+.dash-hero > *,
+.dash-columns > *,
+.chapter-hero > *,
+.chapter-columns > *,
+.learning-layout > *,
+.profile-columns > *,
+.settings-layout > *,
+.result-card__top > *,
+.battle-hp > *,
+.options > *,
+.game-grid > *,
+.feature-grid > *,
+.tip-grid > *,
+.chapter-preview > *,
+.steps-grid > *,
+.topic-grid > *,
+.item-grid > * {
+  min-width: 0;
+}
+
+/* Keep numeric data visually aligned for easier scanning. */
+.progress-value,
+.stat-pill__value,
+.field__value,
+.numeric-field__input,
+.case-data__row dd,
+.jv-amount,
+.leaderboard__rank,
+.leaderboard__level,
+.leaderboard__xp,
+.result-stat strong,
+.game-hud__text strong,
+.battle-hp__num,
+.score-ring__num,
+.mastery-row__value,
+.mastery-row__count,
+.setup-page__step,
+.dialogue-panel__progress,
+.landing-ledger__row span:nth-child(n + 2) {
+  font-variant-numeric: tabular-nums;
 }
 
 ::selection {
@@ -278,4 +365,30 @@ html.reduce-motion *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
+}
+
+/* Honour high-contrast preferences and Windows forced-colors mode (WCAG 1.4.3). */
+@media (prefers-contrast: more) {
+  :root {
+    --color-text: #0f172a;
+    --color-text-soft: #334155;
+    --color-muted: #3f4d63;
+    --color-border: #94a3b8;
+    --color-border-strong: #64748b;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+
+  .btn,
+  .option,
+  .chip,
+  .badge,
+  .panel {
+    border: 1px solid ButtonText;
+  }
 }

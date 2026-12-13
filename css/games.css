@@ -91,7 +91,7 @@
 
 .game-head__title {
   overflow: hidden;
-  font-size: 1.02rem;
+  font-size: var(--fs-md);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -100,7 +100,7 @@
   display: -webkit-box;
   overflow: hidden;
   color: var(--color-muted);
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -139,12 +139,12 @@
 
 .game-hud__text strong {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: var(--fs-2xs);
 }
 
 .game-hud__text small {
   color: var(--color-muted);
-  font-size: 0.58rem;
+  font-size: var(--fs-3xs);
 }
 
 .game-stage {
@@ -168,13 +168,13 @@
 
 .game-intro__title {
   max-width: 26ch;
-  font-size: clamp(1.3rem, 3vw, 1.8rem);
+  font-size: var(--fs-2xl);
 }
 
 .game-intro__text {
   max-width: 58ch;
   color: var(--color-muted);
-  font-size: 0.84rem;
+  font-size: var(--fs-xs);
 }
 
 .game-intro__actions {
@@ -224,14 +224,14 @@
 
 .mode-card__text {
   color: var(--color-text-soft);
-  font-size: 0.74rem;
+  font-size: var(--fs-2xs);
   line-height: 1.45;
 }
 
 .mode-card strong {
   display: block;
   color: var(--color-secondary);
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
 }
 
 /* Case/investigation layouts */
@@ -246,19 +246,19 @@
 }
 
 .case-file__title {
-  font-size: 1.1rem;
+  font-size: var(--fs-md);
 }
 
 .case-file__desc {
   color: var(--color-text-soft);
-  font-size: 0.84rem;
+  font-size: var(--fs-xs);
 }
 
 .case-file__note {
   padding: 7px 10px;
   border-radius: 9px;
   color: #92400e;
-  font-size: 0.74rem;
+  font-size: var(--fs-2xs);
   background: var(--color-warning-soft);
 }
 
@@ -277,7 +277,7 @@
   padding: 10px;
   border-radius: 10px;
   color: var(--color-text-soft);
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   background: var(--color-surface-alt);
 }
 
@@ -319,13 +319,13 @@
 
 .evidence-card__label {
   color: var(--color-secondary);
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
   font-weight: 800;
 }
 
 .evidence-card__text {
   color: var(--color-muted);
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
   line-height: 1.4;
 }
 
@@ -344,7 +344,7 @@
 }
 
 .case-task__title {
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .case-task__feedback {
@@ -426,12 +426,12 @@
 }
 
 .asset-card__title {
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
 }
 
 .asset-card__sub {
   color: var(--color-muted);
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
 }
 
 .asset-stats {
@@ -445,7 +445,7 @@
   border: 1px solid var(--color-border);
   border-radius: 9px;
   background: var(--color-surface-alt);
-  font-size: 0.74rem;
+  font-size: var(--fs-2xs);
 }
 
 .asset-stat strong {
@@ -478,14 +478,14 @@
 
 .asset-bar__label {
   color: var(--color-muted);
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
 }
 
 .dep-feedback {
   margin-top: 6px;
   padding: 8px 10px;
   border-radius: 9px;
-  font-size: 0.78rem;
+  font-size: var(--fs-2xs);
 }
 
 .dep-feedback.is-correct {
@@ -543,7 +543,7 @@
 
 .battle-hp__name {
   overflow: hidden;
-  font-size: 0.74rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -552,7 +552,7 @@
 .battle-hp__num {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: var(--fs-2xs);
 }
 
 .battle-hp__bar {
@@ -592,7 +592,7 @@
   z-index: 2;
   color: #dc2626;
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   pointer-events: none;
   animation: dmg-float 900ms ease-out forwards;
@@ -655,7 +655,7 @@
 
 .battle-intro__role {
   color: var(--color-muted);
-  font-size: 0.68rem;
+  font-size: var(--fs-3xs);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -666,7 +666,7 @@
   padding: 8px 11px;
   border-radius: 10px;
   color: #7f1d1d;
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   font-style: italic;
   background: var(--color-danger-soft);
 }
@@ -701,13 +701,13 @@
 
 .battle-end__card h2 {
   margin: 5px 0;
-  font-size: 1.3rem;
+  font-size: var(--fs-lg);
 }
 
 .battle-end__card p {
   margin-bottom: 14px;
   color: var(--color-muted);
-  font-size: 0.84rem;
+  font-size: var(--fs-xs);
 }
 
 .battle-end__card .icon {
@@ -849,7 +849,7 @@
   border-left: 3px solid var(--color-primary);
   border-radius: 0 9px 9px 0;
   color: #fde68a;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   font-style: italic;
   background: rgba(245, 158, 11, 0.1);
 }
@@ -970,10 +970,10 @@
   }
 
   .battle-hp__name {
-    font-size: 0.68rem;
+    font-size: var(--fs-3xs);
   }
 
   .boss-taunt {
-    font-size: 0.74rem;
+    font-size: var(--fs-2xs);
   }
 }
