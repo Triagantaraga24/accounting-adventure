@@ -1958,7 +1958,7 @@
 }
 
 .item-card__footer .btn {
-  margin-left: auto;
+  margin-left: 0;
 }
 
 /* ============ Leaderboard ============ */
